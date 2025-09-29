@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    // ... другие опции ...
+
+    "target": "es2016", // Или "es2015" - это современный аналог es6
+    "module": "commonjs",
+    "lib": ["es2016", "dom"], // <-- Указываем библиотеки здесь
+
+    "outDir": "./dist",
+    "rootDir": "./src",
+
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "skipLibCheck": true
+
+    // ... другие опции ...
+  }
+}

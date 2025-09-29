@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubscriptionType {
+  FREE
+  PREMIUM
+  PRO
+  ULTRA
+}
+
+model User {
+  id                 String           @id @default(cuid())
+  email              String           @unique
+  password           String
+  subscriptionType   SubscriptionType @default(FREE)
+  subscriptionExpiry DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  profile            Profile?
+  links              Link[]
+  payments           Payment[]
+}
+
+model Profile {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  username    String  @unique
+  displayName String?
+  bio         String?
+  avatar      String?
+  theme       String  @default("default")
+  isPublic    Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Link {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  url       String
+  icon      String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELED
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  userId          String
+  yookassaId      String        @unique
+  amount          Decimal
+  currency        String        @default("RUB")
+  subscriptionType SubscriptionType
+  status          PaymentStatus @default(PENDING)
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
